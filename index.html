@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09131e">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Four rooms. Four keys. One missing page. A 3D mystery for the holder of a personal invitation.">
+<title>The White Door · A private invitation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e2630'/%3E%3Cpath d='M15 55V24a17 17 0 1 1 34 0v31H15' fill='%23ffefc9'/%3E%3Ccircle cx='32' cy='28' r='6' fill='%230e2630'/%3E%3Cpath d='M32 28l-5 14h10z' fill='%230e2630'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ffefcf;background:radial-gradient(ellipse at 50% 30%,#234452,#102534 46%,#07111d 82%);font:16px/1.5 system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(22px,6vmin,54px) 25px;text-align:center}
+body:before{content:'';position:fixed;inset:13px;border:1px solid #e8c28066;box-shadow:inset 0 0 0 5px #0f172017,inset 0 0 0 6px #f4d2961c;pointer-events:none}
+main{width:min(100%,395px)}svg{width:clamp(95px,23vmin,172px);max-height:28vh;filter:drop-shadow(0 0 21px #ffd98748)}
+h1{font:normal clamp(37px,9vw,54px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:12px 0}i{color:#ffdc9d}
+small{display:block;color:#eabe79;letter-spacing:.23em;text-transform:uppercase;font-size:10px;font-weight:650;margin-top:12px}
+p,noscript{color:#deebe9;margin:15px auto 23px;text-wrap:balance;max-width:22em}
+form{display:flex;gap:8px;align-items:stretch}form[hidden]{display:none}
+button,input{border-radius:8px;padding:13px;font:inherit;border:1px solid #e1be7a88}
+input{width:0;flex:1;background:#0a1a28;color:#fff4d8}input::placeholder{color:#b4c5c6}button{background:linear-gradient(170deg,#ffefbb,#efba6c);color:#322215;font-weight:bold;cursor:pointer}
+@media(max-height:440px){svg{display:none}small{margin-top:0}p{margin:8px auto 14px}}
+</style></head>
+<body>
+<main>
+<svg viewBox="0 0 164 176" aria-hidden="true">
+<defs><linearGradient id="door" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#f8dca6"/></linearGradient></defs>
+<g fill="none" stroke="#eac080"><path d="M24 161V65a58 58 0 0 1 116 0v96M7 161h150M21 168h122"/><path d="M31 161V66a51 51 0 0 1 102 0v95"/><path d="M39 161V66a43 43 0 0 1 86 0v95Z" fill="url(#door)"/><path d="M45 155V67a37 37 0 0 1 74 0v88Z"/></g>
+<path d="M78 90a9 9 0 1 1 8 0l4 19H74Z" fill="#122938"/>
+<path fill="#f3d094" d="M12 73l2 9 6 3-6 2-2 10-2-10-6-2 6-3zM152 95l2 9 6 3-6 2-2 10-2-10-6-2 6-3zM133 10l2 6 5 2-5 2-2 6-2-6-5-2 5-2z"/>
+</svg>
+<small>Four rooms &nbsp; ✦ &nbsp; Four keys</small>
+<h1>The White <i>Door</i></h1>
+<p id="status" role="status">Opening the book…</p>
+<noscript>Open the complete invitation link in a browser with JavaScript enabled.</noscript>
+<form hidden autocomplete="off"><input type="password" id="link" aria-label="Complete invitation link" placeholder="Paste invitation link" autocapitalize="off" spellcheck="false" required><button>Open</button></form>
+</main>
+<script>
+'use strict'
+;(()=>{
+const status=document.getElementById('status'),form=document.querySelector('form'),input=document.getElementById('link')
+const edition='4cc0f114b36aca2064fd',asset=new URL('./gift.bin?v='+edition,location.href).href
+function message(text,show=true){status.textContent=text;form.hidden=!show}
+if(!window.crypto?.subtle){message('Open the original invitation in a current browser using HTTPS.',false);return}
+async function sealed(){
+ const cache=await window.caches?.open('white-door-'+edition).catch(()=>null)
+ const found=await cache?.match(asset).catch(()=>null)
+ if(found)return found.arrayBuffer()
+ const response=await fetch(asset,{credentials:'omit'})
+ if(!response.ok)throw Error('Unavailable')
+ return response.arrayBuffer()
+}
+async function openBook(code){
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(code)){
+  message('This book opens with a personal invitation. Follow the full link you received or scan the code on your card.')
+  return
+ }
+ message('Opening the book…',false)
+ let data
+ try{data=await sealed()}catch{message('We couldn’t load the book. Connect to the internet and open your invitation again.');return}
+ let text
+ try{
+  const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(data,0,12)},key,data.slice(12))
+  text=new TextDecoder().decode(bytes)
+ }catch{message('That invitation didn’t open the door. Try the entire link, including the part after #.');return}
+ try{
+  if(location.hash!=='#'+code)history.replaceState(null,'','#'+code)
+  if('serviceWorker' in navigator){
+   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
+   window.caches?.open('white-door-'+edition).then(c=>c.put(asset,new Response(data,{headers:{'Content-Type':'application/octet-stream'}}))).catch(()=>{})
+  }
+ }catch{/* Play even when offline storage is blocked. */}
+ document.open()
+ document.write(text)
+ document.close()
+}
+form.addEventListener('submit',e=>{e.preventDefault();const token=input.value.trim().split('#').pop();input.value='';openBook(token)})
+window.addEventListener('hashchange',()=>openBook(location.hash.slice(1)))
+openBook(location.hash.slice(1))
+})()
+</script>
+</body></html>
